@@ -16,7 +16,6 @@
             gap: 10px;
             user-select: none;
         }
-
         .header {
             display: flex;
             justify-content: space-between;
@@ -24,13 +23,7 @@
             border-bottom: 1px solid #333;
             padding-bottom: 8px;
         }
-
-        .title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #f1c40f;
-        }
-
+        .title { font-size: 0.95rem; font-weight: 700; color: #f1c40f; }
         .btn-refresh {
             background: #242526;
             color: #fff;
@@ -39,12 +32,8 @@
             padding: 4px 10px;
             font-size: 0.8rem;
             cursor: pointer;
-            transition: background 0.2s;
         }
-
         .btn-refresh:hover { background: #3a3b3c; }
-        .btn-refresh:active { transform: scale(0.96); }
-
         .card {
             background: #1c1e21;
             border: 1px solid #2d2f31;
@@ -54,30 +43,12 @@
             justify-content: space-between;
             align-items: center;
         }
-
-        .currency-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
+        .currency-info { display: flex; align-items: center; gap: 8px; }
         .flag { font-size: 1.3rem; }
         .code { font-weight: 700; font-size: 1rem; color: #fff; }
         .name { font-size: 0.75rem; color: #888; }
-
-        .rate-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #2ecc71;
-            direction: ltr;
-        }
-
-        .footer {
-            text-align: center;
-            font-size: 0.72rem;
-            color: #777;
-            margin-top: 2px;
-        }
+        .rate-value { font-size: 1.25rem; font-weight: 700; color: #2ecc71; direction: ltr; }
+        .footer { text-align: center; font-size: 0.72rem; color: #777; margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -120,24 +91,49 @@
         <div class="rate-value" id="gbpRate">--.--</div>
     </div>
 
-    <div class="footer" id="lastUpdate">מתעדכן...</div>
+    <div class="footer" id="lastUpdate">מתחיל טעינה...</div>
 
     <script>
+        function updateUI(usd, eur, gbp, sourceName) {
+            document.getElementById("usdRate").innerText = "₪" + usd.toFixed(3);
+            document.getElementById("eurRate").innerText = "₪" + eur.toFixed(3);
+            document.getElementById("gbpRate").innerText = "₪" + gbp.toFixed(3);
+            const now = new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            document.getElementById("lastUpdate").innerText = "עודכן: " + now + " (" + sourceName + ")";
+        }
+
         async function fetchRates() {
             const btn = document.getElementById("refreshBtn");
             const status = document.getElementById("lastUpdate");
             btn.disabled = true;
             btn.innerText = "⏳ טוען...";
+            status.innerText = "מושך נתונים...";
 
             try {
-                const res = await fetch("https://open.er-api.com/v6/latest/USD?t=" + Date.now());
+                // מקור ראשי: Frankfurter (יציב ומהיר)
+                const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=ILS,EUR,GBP");
+                if (!res.ok) throw new Error("Primary failed");
                 const data = await res.json();
+                const ils = data.rates.ILS;
+                updateUI(ils, ils / data.rates.EUR, ils / data.rates.GBP, "Frankfurter");
+            } catch (e1) {
+                try {
+                    // מקור גיבוי: ExchangeRate-API
+                    const res2 = await fetch("https://open.er-api.com/v6/latest/USD");
+                    const data2 = await res2.json();
+                    const ils = data2.rates.ILS;
+                    updateUI(ils, ils / data2.rates.EUR, ils / data2.rates.GBP, "ER-API");
+                } catch (e2) {
+                    status.innerText = "שגיאת רשת - לא ניתן למשוך שערים";
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "🔄 רענן";
+            }
+        }
 
-                if (data && data.rates && data.rates.ILS) {
-                    const ils = data.rates.ILS;
-                    const usd = ils.toFixed(3);
-                    const eur = (ils / data.rates.EUR).toFixed(3);
-                    const gbp = (ils / data.rates.GBP).toFixed(3);
-
-                    document.getElementById("usdRate").innerText = "₪" + usd;
-                    document.getElementById("eurRate").innerText = "₪" + eur
+        window.addEventListener("DOMContentLoaded", fetchRates);
+        setInterval(fetchRates, 300000);
+    </script>
+</body>
+</html>
