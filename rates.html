@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>חמ"ל מיני - מט"ח ומבזקים</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚨</text></svg>">
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -47,7 +48,6 @@
         .btn-refresh:hover { background: #3a3b3c; }
         .btn-refresh:active { transform: scale(0.96); }
 
-        /* שורת שערי מט"ח קומפקטית */
         .rates-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -84,7 +84,6 @@
             flex-shrink: 0;
         }
 
-        /* אזור מבזקים נגלל */
         .news-header {
             font-size: 0.85rem;
             font-weight: 700;
@@ -150,7 +149,7 @@
 <body>
 
     <div class="header">
-        <span class="title">💱 מט"ח ומבזקים</span>
+        <span class="title">🚨 מט"ח ומבזקים</span>
         <button class="btn-refresh" id="refreshBtn" onclick="refreshAll()">🔄 רענן</button>
     </div>
 
@@ -245,8 +244,8 @@
         }
 
         window.addEventListener("DOMContentLoaded", refreshAll);
-        setInterval(fetchNews, 60000);   // רענון מבזקים כל דקה
-        setInterval(fetchRates, 300000); // רענון שערים כל 5 דקות
+        setInterval(fetchNews, 60000);
+        setInterval(fetchRates, 300000);
     </script>
 </body>
 </html>
