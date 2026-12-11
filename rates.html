@@ -128,7 +128,7 @@
         .badge {
             font-size: 0.65rem;
             font-weight: 700;
-            padding: 1px 5px;
+            padding: 1px 6px;
             border-radius: 3px;
             color: #fff;
         }
@@ -178,85 +178,4 @@
 
         function updateRatesUI(usd, eur, gbp) {
             document.getElementById("usdRate").innerText = "₪" + usd.toFixed(3);
-            document.getElementById("eurRate").innerText = "₪" + eur.toFixed(3);
-            document.getElementById("gbpRate").innerText = "₪" + gbp.toFixed(3);
-            const now = new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            document.getElementById("lastUpdate").innerText = "עודכן: " + now;
-        }
-
-        async function fetchRates() {
-            try {
-                const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=ILS,EUR,GBP");
-                if (!res.ok) throw new Error("Primary failed");
-                const data = await res.json();
-                const ils = data.rates.ILS;
-                updateRatesUI(ils, ils / data.rates.EUR, ils / data.rates.GBP);
-            } catch (e1) {
-                try {
-                    const res2 = await fetch("https://open.er-api.com/v6/latest/USD");
-                    const data2 = await res2.json();
-                    const ils = data2.rates.ILS;
-                    updateRatesUI(ils, ils / data2.rates.EUR, ils / data2.rates.GBP);
-                } catch (e2) {
-                    document.getElementById("lastUpdate").innerText = "שגיאה בטעינת שערים";
-                }
-            }
-        }
-
-        async function fetchNews() {
-            const feed = document.getElementById("feed");
-            try {
-                const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
-                const data = await res.json();
-                if (!data || data.length === 0) {
-                    feed.innerHTML = "<div style='color:#888; font-size:0.8rem;'>אין מבזקים זמינים כרגע</div>";
-                    return;
-                }
-
-                feed.innerHTML = data.map(item => {
-                    const time = new Date(item.pubDate).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
-                    const src = (item.source || "").toLowerCase();
-                    const titleText = item.title || "";
-                    const linkText = (item.link || "").toLowerCase();
-
-                    let color = "#666", label = "מבזק";
-                    if (src.includes("rotter") || linkText.includes("rotter")) {
-                        color = "#d35400"; label = "רוטר";
-                    } else if (src.includes("ynet") || linkText.includes("ynet")) {
-                        color = "#ed1c24"; label = "Ynet";
-                    } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
-                        color = "#f39c12"; label = "ערוץ 7";
-                    } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
-                        color = "#0077b6"; label = "ישראל היום";
-                    }
-
-                    const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
-
-                    return `<a href="${item.link}" target="_blank" class="news-item" style="border-right-color: ${color};">
-                        <div class="meta">
-                            <span class="badge" style="background-color: ${color};">${label}</span>
-                            <span class="time">${time}</span>
-                        </div>
-                        <div class="news-title">${cleanTitle}</div>
-                    </a>`;
-                }).join("");
-            } catch (e) {
-                feed.innerHTML = "<div style='color:#e74c3c; font-size:0.8rem;'>שגיאה בטעינת מבזקים</div>";
-            }
-        }
-
-        async function refreshAll() {
-            const btn = document.getElementById("refreshBtn");
-            btn.disabled = true;
-            btn.innerText = "⏳ טוען...";
-            await Promise.all([fetchRates(), fetchNews()]);
-            btn.disabled = false;
-            btn.innerText = "🔄 רענן";
-        }
-
-        window.addEventListener("DOMContentLoaded", refreshAll);
-        setInterval(fetchNews, 60000);
-        setInterval(fetchRates, 300000);
-    </script>
-</body>
-</html>
+            document.getElementById("
