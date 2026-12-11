@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>חמ"ל מיני</title>
+    <title>חמ"ל מיני - מט"ח ומבזקים</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚨</text></svg>">
     <style>
         body {
@@ -172,6 +172,17 @@
             object-fit: cover;
             border: 1px solid rgba(255,255,255,0.3);
             flex-shrink: 0;
+            background: #fff;
+        }
+
+        .news-logo {
+            width: 17px;
+            height: 17px;
+            border-radius: 3px;
+            object-fit: contain;
+            flex-shrink: 0;
+            background: #fff;
+            padding: 1px;
         }
 
         .badge {
@@ -292,12 +303,11 @@
                 const channelsList = (payload.telegram || []).filter(item => {
                     const user = (item.username || "").toLowerCase();
                     const src = (item.source || "").toLowerCase();
-                    // סינון לעמית סגל ואלמוג בוקר בלבד (ללא גיקטיים)
                     return user.includes("amitsegal") || src.includes("עמית") ||
                            user.includes("almogboker") || src.includes("אלמוג");
                 });
 
-                // רינדור טאב 1: מבזקים
+                // רינדור טאב 1: מבזקים (עם לוגו לכל אתר)
                 if (newsList.length === 0) {
                     newsFeed.innerHTML = "<div style='color:#888; font-size:0.8rem; text-align:center; padding-top:15px;'>אין מבזקים זמינים כרגע</div>";
                 } else {
@@ -307,22 +317,27 @@
                         const titleText = item.title || "";
                         const linkText = (item.link || "").toLowerCase();
 
-                        let color = "#f1c40f", textColor = "#111", label = "N12";
+                        let color = "#f1c40f", textColor = "#111", label = "N12", domain = "n12.co.il";
                         if (src.includes("rotter") || linkText.includes("rotter")) {
-                            color = "#d35400"; textColor = "#fff"; label = "רוטר";
+                            color = "#d35400"; textColor = "#fff"; label = "רוטר"; domain = "rotter.net";
                         } else if (src.includes("ynet") || linkText.includes("ynet")) {
-                            color = "#ed1c24"; textColor = "#fff"; label = "Ynet";
+                            color = "#ed1c24"; textColor = "#fff"; label = "Ynet"; domain = "ynet.co.il";
                         } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
-                            color = "#16a085"; textColor = "#fff"; label = "ערוץ 7";
+                            color = "#16a085"; textColor = "#fff"; label = "ערוץ 7"; domain = "inn.co.il";
                         } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
-                            color = "#0077b6"; textColor = "#fff"; label = "ישראל היום";
+                            color = "#0077b6"; textColor = "#fff"; label = "ישראל היום"; domain = "israelhayom.co.il";
                         }
 
+                        const logoUrl = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64";
+                        const logoImg = '<img src="' + logoUrl + '" class="news-logo" alt="' + label + '" onerror="this.style.display=\'none\'">';
                         const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
 
                         return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
                             '<div class="meta">' +
-                                '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
+                                '<div class="source-wrap">' +
+                                    logoImg +
+                                    '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
+                                '</div>' +
                                 '<span class="time">' + time + '</span>' +
                             '</div>' +
                             '<div class="news-title">' + cleanTitle + '</div>' +
