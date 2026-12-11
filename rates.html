@@ -71,3 +71,103 @@
         }
 
         .rate-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #2ecc71;
+            direction: ltr;
+        }
+
+        .status-bar {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #777;
+            flex-shrink: 0;
+        }
+
+        .news-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #5dade2;
+            border-top: 1px solid #333;
+            padding-top: 6px;
+            flex-shrink: 0;
+        }
+
+        #feed {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-left: 2px;
+        }
+
+        #feed::-webkit-scrollbar { width: 5px; }
+        #feed::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+        .news-item {
+            background: #1c1e21;
+            color: #e4e6eb;
+            display: block;
+            text-decoration: none;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border-right: 5px solid #666;
+            transition: background 0.15s;
+        }
+
+        .news-item:hover { background: #26282c; }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 3px;
+            color: #fff;
+        }
+
+        .time {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #5dade2;
+        }
+
+        .news-title {
+            font-size: 0.84rem;
+            line-height: 1.3;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <span class="title">🚨 מט"ח ומבזקים</span>
+        <button class="btn-refresh" id="refreshBtn" onclick="refreshAll()">🔄 רענן</button>
+    </div>
+
+    <div class="rates-grid">
+        <div class="rate-card">
+            <div class="rate-code">🇺🇸 USD</div>
+            <div class="rate-value" id="usdRate">--.--</div>
+        </div>
+        <div class="rate-card">
+            <div class="rate-code">🇪🇺 EUR</div>
+            <div class="rate-value" id="eurRate">--.--</div>
+        </div>
+        <div class="rate-card">
+            <div class="rate-code">🇬🇧 GBP</div>
+            <div class="rate-value" id="gbpRate">--.--</div>
+        </div>
+    </div>
+
+    <div class="status-bar" id="lastUpdate">טוען נתונים...</div>
+
+    <div class="news-
