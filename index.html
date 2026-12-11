@@ -128,11 +128,11 @@
                 padding-top: 6px; 
             }
             .main-layout { flex-direction: column; height: calc(100dvh - 160px); }
-            .news-side { width: 100%; height: 30%; min-width: 100%; border-left: none; border-bottom: 4px solid #333; }
-            .news-side.hidden { margin-right: 0; margin-top: -30%; }
-            .map-side { height: 45%; }
-            .flight-side { width: 100%; height: 25%; min-width: 100%; border-right: none; border-top: 4px solid #333; }
-            .flight-side.hidden { margin-left: 0; margin-bottom: -25%; }
+            .news-side { width: 100%; height: 35%; min-width: 100%; border-left: none; border-bottom: 4px solid #333; }
+            .news-side.hidden { margin-right: 0; margin-top: -35%; }
+            .map-side { flex: 1; min-height: 40%; }
+            .flight-side { width: 100%; height: 30%; min-width: 100%; border-right: none; border-top: 4px solid #333; }
+            .flight-side.hidden { margin-left: 0; margin-bottom: -30%; display: none; }
         }
     </style>
 </head>
@@ -161,13 +161,13 @@
     <!-- מפה מרכזית -->
     <div class="map-side">
         <div class="toggle-btn" id="toggle-news-btn" onclick="toggleNews()">▶</div>
-        <div class="toggle-btn" id="toggle-flight-btn" onclick="toggleFlight()">◀</div>
+        <div class="toggle-btn" id="toggle-flight-btn" onclick="toggleFlight()">▶</div>
         <h2 class="header" style="background: #8e44ad;">מפת צבע אדום</h2>
         <iframe src="https://www.tzevaadom.co.il/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
     </div>
 
-    <!-- פאנל תעופה משמאל -->
-    <div class="flight-side" id="flightSide">
+    <!-- פאנל תעופה משמאל (סגור בעליית הדף) -->
+    <div class="flight-side hidden" id="flightSide">
         <h2 class="header" style="background: #2980b9;">✈️ תנועת מטוסים בזמן אמת</h2>
         <iframe src="https://globe.adsbexchange.com/?lat=32.09&lon=34.88&zoom=8.5"></iframe>
     </div>
@@ -197,7 +197,7 @@
 
             document.getElementById("clock").innerHTML = 
                 `<span style="font-size:0.75rem; color:#888;">${gregDate}</span><br>` +
-                `${hebDayGematria} ב${hebMonthName} התשפ"ו | ${timeStr}`;
+                `${hebDayGematria} ב${hebMonthName} התשפ"ז | ${timeStr}`;
         } catch (e) { console.error("Clock error", e); }
     }
 
@@ -229,15 +229,22 @@
 
     async function fetchRates() {
         try {
-            const res = await fetch("https://open.er-api.com/v6/latest/USD");
+            const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=ILS,EUR");
+            if (!res.ok) throw new Error("Primary failed");
             const data = await res.json();
-            if(data && data.rates && data.rates.ILS) {
-                const usd = data.rates.ILS.toFixed(2);
-                const eur = (data.rates.ILS / data.rates.EUR).toFixed(2);
+            const ils = data.rates.ILS;
+            const eur = (ils / data.rates.EUR).toFixed(2);
+            document.getElementById("rates").innerHTML = `💵 USD: ₪${ils.toFixed(2)}<br>💶 EUR: ₪${eur}`;
+        } catch (e1) {
+            try {
+                const res2 = await fetch("https://open.er-api.com/v6/latest/USD");
+                const data2 = await res2.json();
+                const usd = data2.rates.ILS.toFixed(2);
+                const eur = (data2.rates.ILS / data2.rates.EUR).toFixed(2);
                 document.getElementById("rates").innerHTML = `💵 USD: ₪${usd}<br>💶 EUR: ₪${eur}`;
+            } catch (e2) {
+                document.getElementById("rates").innerHTML = "שערים לא זמינים";
             }
-        } catch (e) {
-            document.getElementById("rates").innerHTML = "שערים לא זמינים";
         }
     }
 
@@ -304,6 +311,8 @@
                 if (src.includes("rotter")) { color = "#d35400"; label = "רוטר"; }
                 else if (src.includes("ynet")) { color = "#ed1c24"; label = "Ynet"; }
                 else if (src.includes("inn") || src.includes("7")) { color = "#f39c12"; label = "ערוץ 7"; }
+                else if (src.includes("israelhayom") || src.includes("ישראל היום")) { color = "#0077b6"; label = "ישראל היום"; }
+
                 return `<a href="${item.link}" target="_blank" class="news-item" style="border-right-color: ${color};">
                     <div class="meta"><span class="badge" style="background-color: ${color};">${label}</span><span class="time">${time}</span></div>
                     <div class="title">${item.title}</div></a>`;
@@ -311,7 +320,6 @@
         } catch (e) { console.error("News error", e); }
     }
 
-    // הפעלה עצמאית ובטוחה של כל רכיב
     setInterval(updateClock, 1000);
     setInterval(fetchNews, 60000);
     setInterval(fetchRates, 300000);
