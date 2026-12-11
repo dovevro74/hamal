@@ -59,19 +59,19 @@
             background: #1c1e21;
             border: 1px solid #2d2f31;
             border-radius: 7px;
-            padding: 7px 6px;
+            padding: 6px;
             text-align: center;
         }
 
         .rate-code {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 700;
             color: #aaa;
             margin-bottom: 2px;
         }
 
         .rate-value {
-            font-size: 1rem;
+            font-size: 0.96rem;
             font-weight: 700;
             color: #2ecc71;
             direction: ltr;
@@ -79,21 +79,51 @@
 
         .status-bar {
             text-align: center;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: #777;
             flex-shrink: 0;
         }
 
-        .news-header {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #5dade2;
-            border-top: 1px solid #333;
-            padding-top: 6px;
+        /* סרגל הטאבים */
+        .tabs-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #1a1b1d;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #2d2f31;
             flex-shrink: 0;
         }
 
-        #feed {
+        .tab-btn {
+            background: transparent;
+            color: #999;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: #ddd;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: #2c3e50;
+            color: #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        .tab-btn.active.tg-tab {
+            background: #005f8d;
+        }
+
+        .feed-list {
             flex: 1;
             overflow-y: auto;
             display: flex;
@@ -102,8 +132,12 @@
             padding-left: 2px;
         }
 
-        #feed::-webkit-scrollbar { width: 5px; }
-        #feed::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .feed-list.hidden {
+            display: none;
+        }
+
+        .feed-list::-webkit-scrollbar { width: 5px; }
+        .feed-list::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
 
         .news-item {
             background: #1c1e21;
@@ -142,162 +176,4 @@
 
         .badge {
             font-size: 0.65rem;
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 3px;
-            color: #fff;
-        }
-
-        .time {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: #5dade2;
-        }
-
-        .news-title {
-            font-size: 0.84rem;
-            line-height: 1.3;
-            font-weight: 500;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="header">
-        <span class="title">🚨 מט"ח ומבזקים</span>
-        <button class="btn-refresh" id="refreshBtn" onclick="refreshAll()">🔄 רענן</button>
-    </div>
-
-    <div class="rates-grid">
-        <div class="rate-card">
-            <div class="rate-code">🇺🇸 USD</div>
-            <div class="rate-value" id="usdRate">--.--</div>
-        </div>
-        <div class="rate-card">
-            <div class="rate-code">🇪🇺 EUR</div>
-            <div class="rate-value" id="eurRate">--.--</div>
-        </div>
-        <div class="rate-card">
-            <div class="rate-code">🇬🇧 GBP</div>
-            <div class="rate-value" id="gbpRate">--.--</div>
-        </div>
-    </div>
-
-    <div class="status-bar" id="lastUpdate">טוען נתונים...</div>
-
-    <div class="news-header">📰 מבזקים ועדכונים</div>
-    <div id="feed">טוען מבזקים...</div>
-
-    <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4ncDieZ3xZKsaBVMbXt6vQkyyWaEFeyt4uWlx9JBIdvi5rS4G4w-HUXKx9MjpMCH4/exec";
-
-        function updateRatesUI(usd, eur, gbp) {
-            document.getElementById("usdRate").innerText = "₪" + usd.toFixed(3);
-            document.getElementById("eurRate").innerText = "₪" + eur.toFixed(3);
-            document.getElementById("gbpRate").innerText = "₪" + gbp.toFixed(3);
-            const now = new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            document.getElementById("lastUpdate").innerText = "עודכן: " + now;
-        }
-
-        async function fetchRates() {
-            try {
-                const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=ILS,EUR,GBP");
-                if (!res.ok) throw new Error("Primary failed");
-                const data = await res.json();
-                const ils = data.rates.ILS;
-                updateRatesUI(ils, ils / data.rates.EUR, ils / data.rates.GBP);
-            } catch (e1) {
-                try {
-                    const res2 = await fetch("https://open.er-api.com/v6/latest/USD");
-                    const data2 = await res2.json();
-                    const ils = data2.rates.ILS;
-                    updateRatesUI(ils, ils / data2.rates.EUR, ils / data2.rates.GBP);
-                } catch (e2) {
-                    document.getElementById("lastUpdate").innerText = "שגיאה בטעינת שערים";
-                }
-            }
-        }
-
-        async function fetchNews() {
-            const feed = document.getElementById("feed");
-            try {
-                const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
-                const payload = await res.json();
-
-                const newsList = Array.isArray(payload) ? payload : (payload.news || []);
-                const tgList = (payload.telegram || []).filter(item => {
-                    const user = (item.username || "").toLowerCase();
-                    const src = (item.source || "").toLowerCase();
-                    // שילוב עמית סגל ואלמוג בוקר בלבד (ללא גיקטיים)
-                    return user.includes("amitsegal") || src.includes("עמית") ||
-                           user.includes("almogboker") || src.includes("אלמוג");
-                });
-
-                // איחוד שני המקורות ומיון כרונולוגי מהחדש לישן
-                const combined = newsList.concat(tgList)
-                    .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
-                    .slice(0, 50);
-
-                if (combined.length === 0) {
-                    feed.innerHTML = "<div style='color:#888; font-size:0.8rem;'>אין מבזקים זמינים כרגע</div>";
-                    return;
-                }
-
-                feed.innerHTML = combined.map(item => {
-                    const time = new Date(item.pubDate).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
-                    const src = (item.source || "").toLowerCase();
-                    const user = (item.username || "").toLowerCase();
-                    const titleText = item.title || "";
-                    const linkText = (item.link || "").toLowerCase();
-
-                    let color = "#f1c40f", textColor = "#111", label = "N12";
-                    if (user.includes("amitsegal") || src.includes("עמית")) {
-                        color = "#1e3799"; textColor = "#fff"; label = "עמית סגל";
-                    } else if (user.includes("almogboker") || src.includes("אלמוג")) {
-                        color = "#b71540"; textColor = "#fff"; label = "אלמוג בוקר";
-                    } else if (src.includes("rotter") || linkText.includes("rotter")) {
-                        color = "#d35400"; textColor = "#fff"; label = "רוטר";
-                    } else if (src.includes("ynet") || linkText.includes("ynet")) {
-                        color = "#ed1c24"; textColor = "#fff"; label = "Ynet";
-                    } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
-                        color = "#16a085"; textColor = "#fff"; label = "ערוץ 7";
-                    } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
-                        color = "#0077b6"; textColor = "#fff"; label = "ישראל היום";
-                    }
-
-                    const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
-                    const avatarImg = item.avatar
-                        ? '<img src="' + item.avatar + '" class="avatar" alt="' + label + '" onerror="this.style.display=\'none\'">'
-                        : "";
-
-                    return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
-                        '<div class="meta">' +
-                            '<div class="source-wrap">' +
-                                avatarImg +
-                                '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
-                            '</div>' +
-                            '<span class="time">' + time + '</span>' +
-                        '</div>' +
-                        '<div class="news-title">' + cleanTitle + '</div>' +
-                    '</a>';
-                }).join("");
-            } catch (e) {
-                feed.innerHTML = "<div style='color:#e74c3c; font-size:0.8rem;'>שגיאה בטעינת מבזקים</div>";
-            }
-        }
-
-        async function refreshAll() {
-            const btn = document.getElementById("refreshBtn");
-            btn.disabled = true;
-            btn.innerText = "⏳ טוען...";
-            await Promise.all([fetchRates(), fetchNews()]);
-            btn.disabled = false;
-            btn.innerText = "🔄 רענן";
-        }
-
-        window.addEventListener("DOMContentLoaded", refreshAll);
-        setInterval(fetchNews, 60000);
-        setInterval(fetchRates, 300000);
-    </script>
-</body>
-</html>
+            font
