@@ -51,18 +51,14 @@
             position: relative; 
         }
         
-        /* פאנל מבזקים - ימין */
         .news-side { width: 380px; min-width: 380px; background: var(--bg-side); display: flex; flex-direction: column; border-left: 4px solid #333; transition: margin-right 0.3s ease; z-index: 10; height: 100%; }
         .news-side.hidden { margin-right: -380px; min-width: 0; }
 
-        /* פאנל תעופה - שמאל */
         .flight-side { width: 420px; min-width: 420px; background: var(--bg-side); display: flex; flex-direction: column; border-right: 4px solid #333; transition: margin-left 0.3s ease; z-index: 10; height: 100%; }
         .flight-side.hidden { margin-left: -420px; min-width: 0; }
 
-        /* מפה מרכזית - צבע אדום */
         .map-side { flex: 1; background: #000; position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* כפתורי פתיחה/סגירה */
         .toggle-btn {
             position: absolute;
             top: 50%;
@@ -96,7 +92,6 @@
 
         iframe { width: 100%; height: 100%; border: none; flex: 1; }
 
-        /* התאמה למובייל */
         @media (max-width: 900px) {
             body { height: 100dvh; overflow-y: auto; }
             .top-bar { 
@@ -152,13 +147,11 @@
 </div>
 
 <div class="main-layout">
-    <!-- פאנל מבזקים מימין -->
     <div class="news-side" id="newsSide">
         <h2 class="header">מבזקים <button class="btn-ui" onclick="fetchNews()">🔄</button></h2>
         <div id="feed">טוען מבזקים...</div>
     </div>
 
-    <!-- מפה מרכזית -->
     <div class="map-side">
         <div class="toggle-btn" id="toggle-news-btn" onclick="toggleNews()">▶</div>
         <div class="toggle-btn" id="toggle-flight-btn" onclick="toggleFlight()">▶</div>
@@ -166,7 +159,6 @@
         <iframe src="https://www.tzevaadom.co.il/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
     </div>
 
-    <!-- פאנל תעופה משמאל (סגור בעליית הדף) -->
     <div class="flight-side hidden" id="flightSide">
         <h2 class="header" style="background: #2980b9;">✈️ תנועת מטוסים בזמן אמת</h2>
         <iframe src="https://globe.adsbexchange.com/?lat=32.09&lon=34.88&zoom=8.5"></iframe>
@@ -307,15 +299,27 @@
             feed.innerHTML = data.map(item => {
                 const time = new Date(item.pubDate).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
                 const src = (item.source || "").toLowerCase();
+                const titleText = item.title || "";
+                const linkText = (item.link || "").toLowerCase();
+
                 let color = "#666", label = "מבזק";
-                if (src.includes("rotter")) { color = "#d35400"; label = "רוטר"; }
-                else if (src.includes("ynet")) { color = "#ed1c24"; label = "Ynet"; }
-                else if (src.includes("inn") || src.includes("7")) { color = "#f39c12"; label = "ערוץ 7"; }
-                else if (src.includes("israelhayom") || src.includes("ישראל היום")) { color = "#0077b6"; label = "ישראל היום"; }
+                if (src.includes("rotter") || linkText.includes("rotter")) {
+                    color = "#d35400"; label = "רוטר";
+                } else if (src.includes("ynet") || linkText.includes("ynet")) {
+                    color = "#ed1c24"; label = "Ynet";
+                } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
+                    color = "#f39c12"; label = "ערוץ 7";
+                } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
+                    color = "#0077b6"; label = "ישראל היום";
+                } else if (src.includes("n12") || linkText.includes("n12live")) {
+                    color = "#6c5ce7"; label = "N12";
+                }
+
+                const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
 
                 return `<a href="${item.link}" target="_blank" class="news-item" style="border-right-color: ${color};">
                     <div class="meta"><span class="badge" style="background-color: ${color};">${label}</span><span class="time">${time}</span></div>
-                    <div class="title">${item.title}</div></a>`;
+                    <div class="title">${cleanTitle}</div></a>`;
             }).join("");
         } catch (e) { console.error("News error", e); }
     }
