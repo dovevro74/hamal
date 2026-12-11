@@ -97,4 +97,297 @@
         .source-wrap { display: flex; align-items: center; gap: 6px; }
         .avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.3); flex-shrink: 0; background: #fff; }
         .news-logo { width: 20px; height: 20px; border-radius: 4px; object-fit: contain; flex-shrink: 0; background: #fff; padding: 1px; }
-        .badge { font-size: 0.72rem; font-weight: bold;
+        .badge { font-size: 0.72rem; font-weight: bold; padding: 2px 7px; border-radius: 4px; color: white; }
+        .time { font-size: 0.78rem; font-weight: bold; color: #1240dd; }
+        body.dark-mode .time { color: #5dade2; }
+        .title { font-size: 0.9rem; line-height: 1.35; font-weight: 500; }
+
+        iframe { width: 100%; height: 100%; border: none; flex: 1; }
+
+        @media (max-width: 900px) {
+            body { height: 100dvh; overflow-y: auto; }
+            .top-bar { flex-direction: column; align-items: stretch; height: auto; padding: 10px; gap: 8px; }
+            .top-left { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
+            #rates, #shabbat, #zmanim { border-right: none; padding-right: 0; background: rgba(255, 255, 255, 0.05); padding: 6px; border-radius: 6px; font-size: 0.75rem; }
+            #weather { font-size: 0.8rem; }
+            #clock { text-align: center; width: 100%; border-top: 1px solid #333; padding-top: 6px; }
+            .main-layout { flex-direction: column; height: auto; overflow-y: visible; }
+            .news-side, .telegram-side { width: 100%; height: 320px; min-width: 100%; border-left: none; border-bottom: 4px solid #333; }
+            .news-side.hidden, .telegram-side.hidden { display: none; }
+            .map-side { min-height: 380px; }
+            .flight-side { width: 100%; height: 320px; min-width: 100%; border-right: none; border-top: 4px solid #333; }
+            .flight-side.hidden { display: none; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+<div class="top-bar">
+    <div class="top-left">
+        <div id="weather">טוען...</div>
+        <div id="rates">טוען שערים...</div>
+        <div id="shabbat">טוען זמני שבת...</div>
+        <div id="zmanim">טוען זמני היום...</div>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <button class="btn-ui" onclick="toggleDark()">🌓 החלף צבע</button>
+        <div id="clock">טוען זמן...</div>
+    </div>
+</div>
+
+<div class="main-layout">
+    <div class="news-side" id="newsSide">
+        <h2 class="header">
+            <span>📰 מבזקים</span>
+            <button class="btn-ui" onclick="fetchAllFeeds()">🔄</button>
+        </h2>
+        <div id="feed" class="feed-container">טוען מבזקים...</div>
+    </div>
+
+    <div class="telegram-side" id="telegramSide">
+        <h2 class="header" style="background: #005f8d;">
+            <span>✈️ ערוצי טלגרם</span>
+            <button class="btn-ui" onclick="fetchAllFeeds()">🔄</button>
+        </h2>
+        <div id="telegramFeed" class="feed-container">טוען עדכוני טלגרם...</div>
+    </div>
+
+    <div class="map-side">
+        <button class="toggle-btn" id="toggle-news-btn" onclick="toggleNews()">▶ מבזקים</button>
+        <button class="toggle-btn" id="toggle-tg-btn" onclick="toggleTelegram()">▶ טלגרם</button>
+        <button class="toggle-btn" id="toggle-flight-btn" onclick="toggleFlight()">▶ ✈️</button>
+        <h2 class="header" style="background: #8e44ad;">מפת צבע אדום</h2>
+        <iframe src="https://www.tzevaadom.co.il/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+
+    <div class="flight-side hidden" id="flightSide">
+        <h2 class="header" style="background: #2980b9;">✈️ תנועת מטוסים בזמן אמת</h2>
+        <iframe src="https://globe.adsbexchange.com/?lat=32.09&lon=34.88&zoom=8.5"></iframe>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4ncDieZ3xZKsaBVMbXt6vQkyyWaEFeyt4uWlx9JBIdvi5rS4G4w-HUXKx9MjpMCH4/exec";
+
+    function getGematriaDay(num) {
+        const letters = {
+            1:"א'", 2:"ב'", 3:"ג'", 4:"ד'", 5:"ה'", 6:"ו'", 7:"ז'", 8:"ח'", 9:"ט'",
+            10:"י'", 11:'י"א', 12:'י"ב', 13:'י"ג', 14:'י"ד', 15:'ט"ו', 16:'ט"ז', 17:'י"ז', 18:'י"ח', 19:'י"ט',
+            20:"כ'", 21:'כ"א', 22:'כ"ב', 23:'כ"ג', 24:'כ"ד', 25:'כ"ה', 26:'כ"ו', 27:'כ"ז', 28:'כ"ח', 29:'כ"ט', 30:"ל'"
+        };
+        return letters[num] || num;
+    }
+
+    function updateClock() {
+        try {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const gregDate = now.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "numeric" });
+            
+            const hebDayNum = parseInt(new Intl.DateTimeFormat("he-u-ca-hebrew", {day:"numeric"}).format(now));
+            const hebMonthName = new Intl.DateTimeFormat("he-u-ca-hebrew", {month:"long"}).format(now);
+            const hebDayGematria = getGematriaDay(hebDayNum);
+
+            document.getElementById("clock").innerHTML = 
+                '<span style="font-size:0.75rem; color:#888;">' + gregDate + '</span><br>' +
+                hebDayGematria + ' ב' + hebMonthName + ' התשפ"ז | ' + timeStr;
+        } catch (e) { console.error("Clock error", e); }
+    }
+
+    function toggleDark() { document.body.classList.toggle("dark-mode"); }
+
+    function toggleNews() {
+        const side = document.getElementById("newsSide");
+        const btn = document.getElementById("toggle-news-btn");
+        side.classList.toggle("hidden");
+        btn.innerHTML = side.classList.contains("hidden") ? "◀ מבזקים" : "▶ מבזקים";
+    }
+
+    function toggleTelegram() {
+        const side = document.getElementById("telegramSide");
+        const btn = document.getElementById("toggle-tg-btn");
+        side.classList.toggle("hidden");
+        btn.innerHTML = side.classList.contains("hidden") ? "◀ טלגרם" : "▶ טלגרם";
+    }
+
+    function toggleFlight() {
+        const side = document.getElementById("flightSide");
+        const btn = document.getElementById("toggle-flight-btn");
+        side.classList.toggle("hidden");
+        btn.innerHTML = side.classList.contains("hidden") ? "▶ ✈️" : "◀ ✈️";
+    }
+
+    async function fetchWeather() {
+        try {
+            const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=32.09&longitude=34.88&current_weather=true");
+            const data = await res.json();
+            if(data && data.current_weather) {
+                document.getElementById("weather").innerHTML = "🌡️ " + Math.round(data.current_weather.temperature) + "°C";
+            }
+        } catch (e) { document.getElementById("weather").innerHTML = "ישראל"; }
+    }
+
+    async function fetchRates() {
+        try {
+            const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=ILS,EUR");
+            if (!res.ok) throw new Error("Primary failed");
+            const data = await res.json();
+            const ils = data.rates.ILS;
+            const eur = (ils / data.rates.EUR).toFixed(2);
+            document.getElementById("rates").innerHTML = "💵 USD: ₪" + ils.toFixed(2) + "<br>💶 EUR: ₪" + eur;
+        } catch (e1) {
+            try {
+                const res2 = await fetch("https://open.er-api.com/v6/latest/USD");
+                const data2 = await res2.json();
+                const usd = data2.rates.ILS.toFixed(2);
+                const eur = (data2.rates.ILS / data2.rates.EUR).toFixed(2);
+                document.getElementById("rates").innerHTML = "💵 USD: ₪" + usd + "<br>💶 EUR: ₪" + eur;
+            } catch (e2) {
+                document.getElementById("rates").innerHTML = "שערים לא זמינים";
+            }
+        }
+    }
+
+    async function fetchShabbat() {
+        try {
+            const timeFormat = (timeStr) => timeStr ? new Date(timeStr).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"}) : "--:--";
+
+            const resJlm = await fetch("https://www.hebcal.com/shabbat?cfg=json&geonameid=281184&m=50");
+            const dataJlm = await resJlm.json();
+            const jlmIn = dataJlm.items ? dataJlm.items.find(i => i.category === "candles") : null;
+            const jlmOut = dataJlm.items ? dataJlm.items.find(i => i.category === "havdalah") : null;
+
+            const resTav = await fetch("https://www.hebcal.com/shabbat?cfg=json&geonameid=293397&m=50");
+            const dataTav = await resTav.json();
+            const tavIn = dataTav.items ? dataTav.items.find(i => i.category === "candles") : null;
+            const tavOut = dataTav.items ? dataTav.items.find(i => i.category === "havdalah") : null;
+
+            document.getElementById("shabbat").innerHTML = 
+                "🕯️ <b>ירושלים:</b> " + timeFormat(jlmIn?.date) + " - " + timeFormat(jlmOut?.date) + "<br>" +
+                "🕯️ <b>תל אביב:</b> " + timeFormat(tavIn?.date) + " - " + timeFormat(tavOut?.date);
+        } catch (e) {
+            document.getElementById("shabbat").innerHTML = "זמני שבת לא זמינים";
+        }
+    }
+
+    async function fetchZmanim() {
+        try {
+            const parshaRes = await fetch("https://www.hebcal.com/shabbat?cfg=json&geonameid=293397&m=0");
+            const parshaData = await parshaRes.json();
+            const parshaItem = parshaData.items ? parshaData.items.find(i => i.category === "parashat") : null;
+            const parshaName = parshaItem ? parshaItem.hebrew : "פרשת השבוע";
+
+            const zmanimRes = await fetch("https://www.hebcal.com/zmanim?cfg=json&latitude=32.09&longitude=34.88&tzid=Asia/Jerusalem");
+            const zmanimData = await zmanimRes.json();
+            
+            const formatTime = (timeStr) => {
+                if (!timeStr) return "--:--";
+                return new Date(timeStr).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+            };
+
+            const sunrise = formatTime(zmanimData.times.sunrise);
+            const sunset = formatTime(zmanimData.times.sunset);
+            const tzait = formatTime(zmanimData.times.tzeit85) !== "--:--" ? formatTime(zmanimData.times.tzeit85) : formatTime(zmanimData.times.dusk);
+
+            document.getElementById("zmanim").innerHTML = 
+                "📖 <b>" + parshaName + "</b><br>" +
+                "🌅 זריחה: " + sunrise + " | 🌇 שקיעה: " + sunset + " | ✨ צאת הכוכבים: " + tzait;
+        } catch (e) {
+            document.getElementById("zmanim").innerHTML = "זמני היום לא זמינים";
+        }
+    }
+
+    async function fetchAllFeeds() {
+        const newsFeed = document.getElementById("feed");
+        const tgFeed = document.getElementById("telegramFeed");
+        try {
+            const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+            const payload = await res.json();
+            
+            const newsList = Array.isArray(payload) ? payload : (payload.news || []);
+            const tgList = payload.telegram || [];
+
+            if (newsList.length > 0) {
+                newsFeed.innerHTML = newsList.map(item => {
+                    const time = new Date(item.pubDate).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+                    const src = (item.source || "").toLowerCase();
+                    const titleText = item.title || "";
+                    const linkText = (item.link || "").toLowerCase();
+
+                    let color = "#f1c40f", textColor = "#111", label = "N12", domain = "n12.co.il";
+                    if (src.includes("rotter") || linkText.includes("rotter")) {
+                        color = "#d35400"; textColor = "#fff"; label = "רוטר"; domain = "rotter.net";
+                    } else if (src.includes("ynet") || linkText.includes("ynet")) {
+                        color = "#ed1c24"; textColor = "#fff"; label = "Ynet"; domain = "ynet.co.il";
+                    } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
+                        color = "#16a085"; textColor = "#fff"; label = "ערוץ 7"; domain = "inn.co.il";
+                    } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
+                        color = "#0077b6"; textColor = "#fff"; label = "ישראל היום"; domain = "israelhayom.co.il";
+                    }
+
+                    const logoUrl = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64";
+                    const logoImg = '<img src="' + logoUrl + '" class="news-logo" alt="' + label + '" onerror="this.style.display=\'none\'">';
+                    const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
+
+                    return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
+                        '<div class="meta">' +
+                            '<div class="source-wrap">' +
+                                logoImg +
+                                '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
+                            '</div>' +
+                            '<span class="time">' + time + '</span>' +
+                        '</div>' +
+                        '<div class="title">' + cleanTitle + '</div>' +
+                    '</a>';
+                }).join("");
+            }
+
+            if (tgList.length > 0) {
+                tgFeed.innerHTML = tgList.map(item => {
+                    const time = new Date(item.pubDate).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+                    const user = (item.username || "").toLowerCase();
+                    const label = item.source || "טלגרם";
+
+                    let color = "#0088cc", textColor = "#fff";
+                    if (user.includes("amitsegal") || label.includes("עמית")) {
+                        color = "#1e3799";
+                    } else if (user.includes("almogboker") || label.includes("אלמוג")) {
+                        color = "#b71540";
+                    } else if (user.includes("geektime") || label.includes("גיקטיים")) {
+                        color = "#009432";
+                    }
+
+                    const avatarImg = item.avatar 
+                        ? '<img src="' + item.avatar + '" class="avatar" alt="' + label + '" onerror="this.style.display=\'none\'">' 
+                        : "";
+
+                    return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
+                        '<div class="meta">' +
+                            '<div class="source-wrap">' +
+                                avatarImg +
+                                '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
+                            '</div>' +
+                            '<span class="time">' + time + '</span>' +
+                        '</div>' +
+                        '<div class="title">' + item.title + '</div>' +
+                    '</a>';
+                }).join("");
+            } else {
+                tgFeed.innerHTML = "<div style='color:#888; font-size:0.85rem; text-align:center; padding-top:20px;'>אין עדכוני טלגרם זמינים כרגע</div>";
+            }
+        } catch (e) { console.error("Feed error", e); }
+    }
+
+    setInterval(updateClock, 1000);
+    setInterval(fetchAllFeeds, 60000);
+    setInterval(fetchRates, 300000);
+    
+    updateClock();
+    setTimeout(fetchWeather, 100);
+    setTimeout(fetchRates, 300);
+    setTimeout(fetchShabbat, 500);
+    setTimeout(fetchZmanim, 700);
+    setTimeout(fetchAllFeeds, 1000);
+</script>
+</body>
+</html>
