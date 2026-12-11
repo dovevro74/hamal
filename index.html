@@ -85,7 +85,7 @@
         #feed { flex: 1; overflow-y: auto; padding: 12px; background: var(--bg-side); }
         .news-item { background: var(--item-bg); color: var(--text-main); display: block; text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-right: 10px solid #ccc; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
         .meta { display: flex; justify-content: space-between; margin-bottom: 3px; }
-        .badge { font-size: 0.7rem; font-weight: bold; padding: 2px 5px; border-radius: 3px; color: white; }
+        .badge { font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 3px; color: white; }
         .time { font-size: 0.8rem; font-weight: bold; color: #1240dd; }
         body.dark-mode .time { color: #5dade2; }
         .title { font-size: 0.95rem; line-height: 1.3; font-weight: 600; }
@@ -302,23 +302,21 @@
                 const titleText = item.title || "";
                 const linkText = (item.link || "").toLowerCase();
 
-                let color = "#666", label = "מבזק";
+                let color = "#f1c40f", textColor = "#111", label = "N12";
                 if (src.includes("rotter") || linkText.includes("rotter")) {
-                    color = "#d35400"; label = "רוטר";
+                    color = "#d35400"; textColor = "#fff"; label = "רוטר";
                 } else if (src.includes("ynet") || linkText.includes("ynet")) {
-                    color = "#ed1c24"; label = "Ynet";
+                    color = "#ed1c24"; textColor = "#fff"; label = "Ynet";
                 } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
-                    color = "#f39c12"; label = "ערוץ 7";
+                    color = "#16a085"; textColor = "#fff"; label = "ערוץ 7";
                 } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
-                    color = "#0077b6"; label = "ישראל היום";
-                } else if (src.includes("n12") || linkText.includes("n12live")) {
-                    color = "#6c5ce7"; label = "N12";
+                    color = "#0077b6"; textColor = "#fff"; label = "ישראל היום";
                 }
 
                 const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
 
                 return `<a href="${item.link}" target="_blank" class="news-item" style="border-right-color: ${color};">
-                    <div class="meta"><span class="badge" style="background-color: ${color};">${label}</span><span class="time">${time}</span></div>
+                    <div class="meta"><span class="badge" style="background-color: ${color}; color: ${textColor};">${label}</span><span class="time">${time}</span></div>
                     <div class="title">${cleanTitle}</div></a>`;
             }).join("");
         } catch (e) { console.error("News error", e); }
