@@ -122,7 +122,22 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
+        }
+
+        .source-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .avatar {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.3);
+            flex-shrink: 0;
         }
 
         .badge {
@@ -170,7 +185,7 @@
 
     <div class="status-bar" id="lastUpdate">טוען נתונים...</div>
 
-    <div class="news-header">📰 מבזקים אחרונים</div>
+    <div class="news-header">📰 מבזקים ועדכונים</div>
     <div id="feed">טוען מבזקים...</div>
 
     <script>
@@ -208,57 +223,31 @@
             try {
                 const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
                 const payload = await res.json();
-                const data = Array.isArray(payload) ? payload : (payload.news || []);
 
-                if (!data || data.length === 0) {
+                const newsList = Array.isArray(payload) ? payload : (payload.news || []);
+                const tgList = (payload.telegram || []).filter(item => {
+                    const user = (item.username || "").toLowerCase();
+                    const src = (item.source || "").toLowerCase();
+                    // שילוב עמית סגל ואלמוג בוקר בלבד (ללא גיקטיים)
+                    return user.includes("amitsegal") || src.includes("עמית") ||
+                           user.includes("almogboker") || src.includes("אלמוג");
+                });
+
+                // איחוד שני המקורות ומיון כרונולוגי מהחדש לישן
+                const combined = newsList.concat(tgList)
+                    .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
+                    .slice(0, 50);
+
+                if (combined.length === 0) {
                     feed.innerHTML = "<div style='color:#888; font-size:0.8rem;'>אין מבזקים זמינים כרגע</div>";
                     return;
                 }
 
-                feed.innerHTML = data.map(item => {
+                feed.innerHTML = combined.map(item => {
                     const time = new Date(item.pubDate).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
                     const src = (item.source || "").toLowerCase();
+                    const user = (item.username || "").toLowerCase();
                     const titleText = item.title || "";
                     const linkText = (item.link || "").toLowerCase();
 
-                    let color = "#f1c40f", textColor = "#111", label = "N12";
-                    if (src.includes("rotter") || linkText.includes("rotter")) {
-                        color = "#d35400"; textColor = "#fff"; label = "רוטר";
-                    } else if (src.includes("ynet") || linkText.includes("ynet")) {
-                        color = "#ed1c24"; textColor = "#fff"; label = "Ynet";
-                    } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
-                        color = "#16a085"; textColor = "#fff"; label = "ערוץ 7";
-                    } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
-                        color = "#0077b6"; textColor = "#fff"; label = "ישראל היום";
-                    }
-
-                    const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
-
-                    return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
-                        '<div class="meta">' +
-                            '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
-                            '<span class="time">' + time + '</span>' +
-                        '</div>' +
-                        '<div class="news-title">' + cleanTitle + '</div>' +
-                    '</a>';
-                }).join("");
-            } catch (e) {
-                feed.innerHTML = "<div style='color:#e74c3c; font-size:0.8rem;'>שגיאה בטעינת מבזקים</div>";
-            }
-        }
-
-        async function refreshAll() {
-            const btn = document.getElementById("refreshBtn");
-            btn.disabled = true;
-            btn.innerText = "⏳ טוען...";
-            await Promise.all([fetchRates(), fetchNews()]);
-            btn.disabled = false;
-            btn.innerText = "🔄 רענן";
-        }
-
-        window.addEventListener("DOMContentLoaded", refreshAll);
-        setInterval(fetchNews, 60000);
-        setInterval(fetchRates, 300000);
-    </script>
-</body>
-</html>
+                    let color = "#f1
