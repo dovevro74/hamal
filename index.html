@@ -52,22 +52,17 @@
             position: relative; 
         }
         
-        /* עמודה 1: מבזקים (ימין) */
         .news-side { width: 330px; min-width: 330px; background: var(--bg-side); display: flex; flex-direction: column; border-left: 3px solid #333; transition: all 0.3s ease; z-index: 10; height: 100%; }
         .news-side.hidden { width: 0; min-width: 0; overflow: hidden; border-left: none; }
 
-        /* עמודה 2: טלגרם (משמאל למבזקים) */
         .telegram-side { width: 330px; min-width: 330px; background: var(--bg-side); display: flex; flex-direction: column; border-left: 3px solid #333; transition: all 0.3s ease; z-index: 10; height: 100%; }
         .telegram-side.hidden { width: 0; min-width: 0; overflow: hidden; border-left: none; }
 
-        /* עמודה 3: מפת צבע אדום (מרכז) */
         .map-side { flex: 1; background: #000; position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* עמודה 4: תנועת מטוסים (שמאל - סגור כברירת מחדל) */
         .flight-side { width: 400px; min-width: 400px; background: var(--bg-side); display: flex; flex-direction: column; border-right: 3px solid #333; transition: all 0.3s ease; z-index: 10; height: 100%; }
         .flight-side.hidden { width: 0; min-width: 0; overflow: hidden; border-right: none; }
 
-        /* כפתורי פתיחה/סגירה צפים על המפה */
         .toggle-btn {
             position: absolute;
             z-index: 1001;
@@ -140,7 +135,6 @@
 </div>
 
 <div class="main-layout">
-    <!-- עמודה 1: מבזקים -->
     <div class="news-side" id="newsSide">
         <h2 class="header">
             <span>📰 מבזקים</span>
@@ -149,7 +143,6 @@
         <div id="feed" class="feed-container">טוען מבזקים...</div>
     </div>
 
-    <!-- עמודה 2: טלגרם (משמאל למבזקים) -->
     <div class="telegram-side" id="telegramSide">
         <h2 class="header" style="background: #005f8d;">
             <span>✈️ ערוצי טלגרם</span>
@@ -158,7 +151,6 @@
         <div id="telegramFeed" class="feed-container">טוען עדכוני טלגרם...</div>
     </div>
 
-    <!-- עמודה 3: מפת צבע אדום -->
     <div class="map-side">
         <button class="toggle-btn" id="toggle-news-btn" onclick="toggleNews()">▶ מבזקים</button>
         <button class="toggle-btn" id="toggle-tg-btn" onclick="toggleTelegram()">▶ טלגרם</button>
@@ -167,7 +159,6 @@
         <iframe src="https://www.tzevaadom.co.il/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
     </div>
 
-    <!-- עמודה 4: תנועת מטוסים (סגור בעליית הדף) -->
     <div class="flight-side hidden" id="flightSide">
         <h2 class="header" style="background: #2980b9;">✈️ תנועת מטוסים בזמן אמת</h2>
         <iframe src="https://globe.adsbexchange.com/?lat=32.09&lon=34.88&zoom=8.5"></iframe>
@@ -197,8 +188,8 @@
             const hebDayGematria = getGematriaDay(hebDayNum);
 
             document.getElementById("clock").innerHTML = 
-                `<span style="font-size:0.75rem; color:#888;">${gregDate}</span><br>` +
-                `${hebDayGematria} ב${hebMonthName} התשפ"ז | ${timeStr}`;
+                '<span style="font-size:0.75rem; color:#888;">' + gregDate + '</span><br>' +
+                hebDayGematria + ' ב' + hebMonthName + ' התשפ"ז | ' + timeStr;
         } catch (e) { console.error("Clock error", e); }
     }
 
@@ -242,14 +233,14 @@
             const data = await res.json();
             const ils = data.rates.ILS;
             const eur = (ils / data.rates.EUR).toFixed(2);
-            document.getElementById("rates").innerHTML = `💵 USD: ₪${ils.toFixed(2)}<br>💶 EUR: ₪${eur}`;
+            document.getElementById("rates").innerHTML = "💵 USD: ₪" + ils.toFixed(2) + "<br>💶 EUR: ₪" + eur;
         } catch (e1) {
             try {
                 const res2 = await fetch("https://open.er-api.com/v6/latest/USD");
                 const data2 = await res2.json();
                 const usd = data2.rates.ILS.toFixed(2);
                 const eur = (data2.rates.ILS / data2.rates.EUR).toFixed(2);
-                document.getElementById("rates").innerHTML = `💵 USD: ₪${usd}<br>💶 EUR: ₪${eur}`;
+                document.getElementById("rates").innerHTML = "💵 USD: ₪" + usd + "<br>💶 EUR: ₪" + eur;
             } catch (e2) {
                 document.getElementById("rates").innerHTML = "שערים לא זמינים";
             }
@@ -271,8 +262,8 @@
             const tavOut = dataTav.items ? dataTav.items.find(i => i.category === "havdalah") : null;
 
             document.getElementById("shabbat").innerHTML = 
-                `🕯️ <b>ירושלים:</b> ${timeFormat(jlmIn?.date)} - ${timeFormat(jlmOut?.date)}<br>` +
-                `🕯️ <b>תל אביב:</b> ${timeFormat(tavIn?.date)} - ${timeFormat(tavOut?.date)}`;
+                "🕯️ <b>ירושלים:</b> " + timeFormat(jlmIn?.date) + " - " + timeFormat(jlmOut?.date) + "<br>" +
+                "🕯️ <b>תל אביב:</b> " + timeFormat(tavIn?.date) + " - " + timeFormat(tavOut?.date);
         } catch (e) {
             document.getElementById("shabbat").innerHTML = "זמני שבת לא זמינים";
         }
@@ -285,4 +276,112 @@
             const parshaItem = parshaData.items ? parshaData.items.find(i => i.category === "parashat") : null;
             const parshaName = parshaItem ? parshaItem.hebrew : "פרשת השבוע";
 
-            const zmanimRes = await fetch("https
+            const zmanimRes = await fetch("https://www.hebcal.com/zmanim?cfg=json&latitude=32.09&longitude=34.88&tzid=Asia/Jerusalem");
+            const zmanimData = await zmanimRes.json();
+            
+            const formatTime = (timeStr) => {
+                if (!timeStr) return "--:--";
+                return new Date(timeStr).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+            };
+
+            const sunrise = formatTime(zmanimData.times.sunrise);
+            const sunset = formatTime(zmanimData.times.sunset);
+            const tzait = formatTime(zmanimData.times.tzeit85) !== "--:--" ? formatTime(zmanimData.times.tzeit85) : formatTime(zmanimData.times.dusk);
+
+            document.getElementById("zmanim").innerHTML = 
+                "📖 <b>" + parshaName + "</b><br>" +
+                "🌅 זריחה: " + sunrise + " | 🌇 שקיעה: " + sunset + " | ✨ צאת הכוכבים: " + tzait;
+        } catch (e) {
+            document.getElementById("zmanim").innerHTML = "זמני היום לא זמינים";
+        }
+    }
+
+    async function fetchAllFeeds() {
+        const newsFeed = document.getElementById("feed");
+        const tgFeed = document.getElementById("telegramFeed");
+        try {
+            const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+            const payload = await res.json();
+            
+            const newsList = Array.isArray(payload) ? payload : (payload.news || []);
+            const tgList = payload.telegram || [];
+
+            if (newsList.length > 0) {
+                newsFeed.innerHTML = newsList.map(item => {
+                    const time = new Date(item.pubDate).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+                    const src = (item.source || "").toLowerCase();
+                    const titleText = item.title || "";
+                    const linkText = (item.link || "").toLowerCase();
+
+                    let color = "#f1c40f", textColor = "#111", label = "N12";
+                    if (src.includes("rotter") || linkText.includes("rotter")) {
+                        color = "#d35400"; textColor = "#fff"; label = "רוטר";
+                    } else if (src.includes("ynet") || linkText.includes("ynet")) {
+                        color = "#ed1c24"; textColor = "#fff"; label = "Ynet";
+                    } else if (src.includes("inn") || src.includes("7") || linkText.includes("inn.co.il")) {
+                        color = "#16a085"; textColor = "#fff"; label = "ערוץ 7";
+                    } else if (src.includes("israelhayom") || src.includes("ישראל היום") || titleText.includes("ישראל היום") || linkText.includes("israelhayom")) {
+                        color = "#0077b6"; textColor = "#fff"; label = "ישראל היום";
+                    }
+
+                    const cleanTitle = titleText.replace(/\s*-\s*ישראל היום$/, "");
+
+                    return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
+                        '<div class="meta">' +
+                            '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
+                            '<span class="time">' + time + '</span>' +
+                        '</div>' +
+                        '<div class="title">' + cleanTitle + '</div>' +
+                    '</a>';
+                }).join("");
+            }
+
+            if (tgList.length > 0) {
+                tgFeed.innerHTML = tgList.map(item => {
+                    const time = new Date(item.pubDate).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+                    const user = (item.username || "").toLowerCase();
+                    const label = item.source || "טלגרם";
+
+                    let color = "#0088cc", textColor = "#fff";
+                    if (user.includes("amitsegal") || label.includes("עמית")) {
+                        color = "#1e3799";
+                    } else if (user.includes("almogboker") || label.includes("אלמוג")) {
+                        color = "#b71540";
+                    } else if (user.includes("geektime") || label.includes("גיקטיים")) {
+                        color = "#009432";
+                    }
+
+                    const avatarImg = item.avatar 
+                        ? '<img src="' + item.avatar + '" class="avatar" alt="' + label + '" onerror="this.style.display=\'none\'">' 
+                        : "";
+
+                    return '<a href="' + item.link + '" target="_blank" class="news-item" style="border-right-color: ' + color + ';">' +
+                        '<div class="meta">' +
+                            '<div class="source-wrap">' +
+                                avatarImg +
+                                '<span class="badge" style="background-color: ' + color + '; color: ' + textColor + ';">' + label + '</span>' +
+                            '</div>' +
+                            '<span class="time">' + time + '</span>' +
+                        '</div>' +
+                        '<div class="title">' + item.title + '</div>' +
+                    '</a>';
+                }).join("");
+            } else {
+                tgFeed.innerHTML = "<div style='color:#888; font-size:0.85rem; text-align:center; padding-top:20px;'>אין עדכוני טלגרם זמינים כרגע</div>";
+            }
+        } catch (e) { console.error("Feed error", e); }
+    }
+
+    setInterval(updateClock, 1000);
+    setInterval(fetchAllFeeds, 60000);
+    setInterval(fetchRates, 300000);
+    
+    updateClock();
+    setTimeout(fetchWeather, 100);
+    setTimeout(fetchRates, 300);
+    setTimeout(fetchShabbat, 500);
+    setTimeout(fetchZmanim, 700);
+    setTimeout(fetchAllFeeds, 1000);
+</script>
+</body>
+</html>
